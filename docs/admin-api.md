@@ -253,6 +253,9 @@ document. A resource in another org is a `404`, the same as one that does not ex
 ⚠ A flock's `upstreamAuth`, the credential MetaModels sends to your AI server, is returned in
 plain text to any token with `read`. Treat flock listings as secrets.
 
+A flock's `upstreamAuth` is a bare token. Every call MetaModels makes to your AI server sends it as
+`Authorization: Bearer <token>`, so store `abc`, not `Bearer abc`.
+
 ### Why keys are revoked, not deleted
 
 An API key's usage history, which is what you bill from, is stored against the key. Deleting the key

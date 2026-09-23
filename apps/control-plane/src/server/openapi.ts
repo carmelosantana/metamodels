@@ -262,6 +262,12 @@ function omit(base: JsonSchema, ...fields: string[]): JsonSchema {
   return out
 }
 
+/** How every call to a flock sends `upstreamAuth`, said once so the schema and both bodies agree. */
+const UPSTREAM_AUTH_FORMAT =
+  'A **bare token**: every call MetaModels makes to the flock sends it as ' +
+  '`Authorization: Bearer <token>`. Store `abc`, not `Bearer abc` — that would go upstream as ' +
+  '`Bearer Bearer abc`.'
+
 const ref = (name: string): JsonSchema => ({ $ref: `#/components/schemas/${name}` })
 const json = (schema: JsonSchema) => ({ 'application/json': { schema } })
 const arrayOf = (name: string): JsonSchema => ({ type: 'array', items: ref(name) })
@@ -568,6 +574,7 @@ const COMPONENT_SCHEMAS: Record<string, JsonSchema> = {
         description:
           '⚠ **A secret, returned in plaintext.** The credential this control plane sends upstream ' +
           'to the flock, stored and returned verbatim — not hashed, not redacted, not write-only. ' +
+          UPSTREAM_AUTH_FORMAT + ' ' +
           'Any token holding only `read` can retrieve it from `GET /flocks` or `GET /flocks/{id}`, ' +
           'so the whole listing should be treated as credential material: do not log it, cache it ' +
           'or render it into a page. This is a **known issue, tracked as its own milestone**, and ' +
@@ -857,7 +864,14 @@ export function buildOpenApiDocument(): OpenApiDocument {
         description:
           'Creates. An `id` in the body is a **422** rather than an update — that is what ' +
           '`PUT /flocks/{id}` is for.',
-        requestBody: { required: true, content: json(omit(flockBody, 'id')) },
+        requestBody: {
+          required: true,
+          content: json(
+            annotate(omit(flockBody, 'id'), {
+              upstreamAuth: { description: `The credential to send upstream. ${UPSTREAM_AUTH_FORMAT}` },
+            }),
+          ),
+        },
         responses: {
           '201': {
             description: 'Created. `Location` names the new flock.',
@@ -894,8 +908,8 @@ export function buildOpenApiDocument(): OpenApiDocument {
               id: { readOnly: true, description: 'Ignored; the path owns the id.' },
               upstreamAuth: {
                 description:
-                  'The credential to send upstream. **Omitting it writes `null`** — this is a ' +
-                  'replace, not a merge, so an absent field clears the stored value.',
+                  `The credential to send upstream. ${UPSTREAM_AUTH_FORMAT} **Omitting it writes ` +
+                  '`null`** — this is a replace, not a merge, so an absent field clears the stored value.',
               },
             }),
           ),

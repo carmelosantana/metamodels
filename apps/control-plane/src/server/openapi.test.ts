@@ -165,6 +165,21 @@ describe('buildOpenApiDocument', () => {
     expect(doc.components.schemas.CreatedKey?.properties?.plaintext?.description).toMatch(/once/i)
   })
 
+  // Every upstream call sends `Authorization: Bearer <upstreamAuth>`, so a client that stores
+  // `Bearer abc` gets `Bearer Bearer abc`. Each place a client reads or writes it says so.
+  test('upstreamAuth says it is a bare token, sent upstream as `Bearer <token>`', () => {
+    const doc = buildOpenApiDocument()
+    const described = [
+      doc.components.schemas.Flock?.properties?.upstreamAuth?.description,
+      bodyPropsOf(doc, '/flocks', 'post').upstreamAuth?.description,
+      bodyPropsOf(doc, '/flocks/{id}', 'put').upstreamAuth?.description,
+    ]
+    for (const d of described) {
+      expect(d).toMatch(/bare token/i)
+      expect(d).toContain('Authorization: Bearer <token>')
+    }
+  })
+
   /**
    * `z.toJSONSchema` emits ITS OWN regex beside a `format`, and v4's uuid regex demands an RFC
    * version nibble that the classic-v3 `z.string().uuid()` actually guarding these fields does not.

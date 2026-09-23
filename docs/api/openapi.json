@@ -163,7 +163,8 @@
                       {
                         "type": "null"
                       }
-                    ]
+                    ],
+                    "description": "The credential to send upstream. A **bare token**: every call MetaModels makes to the flock sends it as `Authorization: Bearer <token>`. Store `abc`, not `Bearer abc` — that would go upstream as `Bearer Bearer abc`."
                   },
                   "tlsTrust": {
                     "type": "boolean"
@@ -330,7 +331,7 @@
                         "type": "null"
                       }
                     ],
-                    "description": "The credential to send upstream. **Omitting it writes `null`** — this is a replace, not a merge, so an absent field clears the stored value."
+                    "description": "The credential to send upstream. A **bare token**: every call MetaModels makes to the flock sends it as `Authorization: Bearer <token>`. Store `abc`, not `Bearer abc` — that would go upstream as `Bearer Bearer abc`. **Omitting it writes `null`** — this is a replace, not a merge, so an absent field clears the stored value."
                   },
                   "tlsTrust": {
                     "type": "boolean"
@@ -2174,7 +2175,7 @@
               "string",
               "null"
             ],
-            "description": "⚠ **A secret, returned in plaintext.** The credential this control plane sends upstream to the flock, stored and returned verbatim — not hashed, not redacted, not write-only. Any token holding only `read` can retrieve it from `GET /flocks` or `GET /flocks/{id}`, so the whole listing should be treated as credential material: do not log it, cache it or render it into a page. This is a **known issue, tracked as its own milestone**, and is documented here rather than fixed — a client that has already been told is better off than one that finds out. `null` when the flock needs no upstream credential.\n\nNote also that `PUT /flocks/{id}` is a replace: omitting this field writes `null` and clears the stored credential."
+            "description": "⚠ **A secret, returned in plaintext.** The credential this control plane sends upstream to the flock, stored and returned verbatim — not hashed, not redacted, not write-only. A **bare token**: every call MetaModels makes to the flock sends it as `Authorization: Bearer <token>`. Store `abc`, not `Bearer abc` — that would go upstream as `Bearer Bearer abc`. Any token holding only `read` can retrieve it from `GET /flocks` or `GET /flocks/{id}`, so the whole listing should be treated as credential material: do not log it, cache it or render it into a page. This is a **known issue, tracked as its own milestone**, and is documented here rather than fixed — a client that has already been told is better off than one that finds out. `null` when the flock needs no upstream credential.\n\nNote also that `PUT /flocks/{id}` is a replace: omitting this field writes `null` and clears the stored credential."
           },
           "tlsTrust": {
             "type": "boolean"
