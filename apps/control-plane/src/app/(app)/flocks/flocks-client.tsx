@@ -87,7 +87,7 @@ export function FlocksClient({ flocks, canWrite }: { flocks: Row[]; canWrite: bo
           </div>
           <div><Label htmlFor="name">Name</Label><Input id="name" name="name" value={name} onChange={(e) => setName(e.target.value)} required /></div>
           <div><Label htmlFor="baseUrl">Base URL</Label><Input id="baseUrl" name="baseUrl" value={baseUrl} onChange={(e) => setBaseUrl(e.target.value)} placeholder="http://localhost:11434" required /></div>
-          <div><Label htmlFor="upstreamAuth">Upstream auth (optional)</Label><Input id="upstreamAuth" name="upstreamAuth" value={upstreamAuth} onChange={(e) => setUpstreamAuth(e.target.value)} /></div>
+          <div><Label htmlFor="upstreamAuth">Upstream bearer token (optional)</Label><Input id="upstreamAuth" name="upstreamAuth" value={upstreamAuth} onChange={(e) => setUpstreamAuth(e.target.value)} placeholder="abc123 — without “Bearer ”" /><p className="mt-1 text-xs text-[var(--color-muted)]">Sent to your server as <code>Authorization: Bearer &lt;token&gt;</code>.</p></div>
           <div className="flex items-center gap-2">
             <Switch checked={tls} onChange={setTls} name="tlsTrust" />
             <span className="text-sm text-[var(--color-muted)]">Trust self-signed TLS</span>
